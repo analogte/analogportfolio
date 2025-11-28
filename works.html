@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Creative Works - Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.0/echarts.min.js"></script>
+    
+    <!-- Custom Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --charcoal: #1a1a1a;
+            --warm-white: #fafafa;
+            --sage: #8b9a7a;
+            --soft-gray: #e8e8e8;
+            --deep-forest: #2d3e2b;
+            --warm-beige: #f5f2ed;
+            --muted-gold: #c4a676;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--warm-white);
+            color: var(--charcoal);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--sage), var(--muted-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background-color: var(--sage);
+            color: white;
+        }
+        
+        .cart-badge {
+            background-color: var(--muted-gold);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--sage);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .work-item {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .work-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .price-range {
+            accent-color: var(--sage);
+        }
+        
+        .search-input:focus {
+            border-color: var(--sage);
+            box-shadow: 0 0 0 3px rgba(139, 154, 122, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="text-2xl font-bold gradient-text">
+                    <a href="index.html">Portfolio</a>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-gray-900">Home</a>
+                    <a href="index.html#portfolio" class="nav-link text-gray-700 hover:text-gray-900">Portfolio</a>
+                    <a href="works.html" class="nav-link text-gray-700 hover:text-gray-900 font-medium">Shop Works</a>
+                    <a href="about.html" class="nav-link text-gray-700 hover:text-gray-900">About</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button id="cart-btn" class="relative p-2 text-gray-700 hover:text-gray-900 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9"></path>
+                        </svg>
+                        <span id="cart-count" class="cart-badge hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-32 pb-16 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h1 class="text-5xl md:text-6xl font-bold mb-6 gradient-text">Shop Creative Works</h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Discover and purchase from my complete collection of books, articles, website designs, and digital art. 
+                    Each piece represents hours of creative work and thoughtful design.
+                </p>
+            </div>
+            
+            <!-- Search and Filters -->
+            <div class="bg-gray-50 rounded-2xl p-6 mb-12">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <!-- Search -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Search Works</label>
+                        <input type="text" id="search-input" placeholder="Search by title, category, or description..." 
+                               class="search-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none transition-all">
+                    </div>
+                    
+                    <!-- Category Filter -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                        <select id="category-filter" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500">
+                            <option value="all">All Categories</option>
+                            <option value="books">Books</option>
+                            <option value="articles">Articles</option>
+                            <option value="websites">Websites</option>
+                            <option value="art">Digital Art</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Price Range -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Max Price</label>
+                        <input type="range" id="price-range" min="0" max="300" value="300" 
+                               class="price-range w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-sm text-gray-500 mt-1">
+                            <span>$0</span>
+                            <span id="price-display">$300</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Works Grid -->
+    <section class="pb-20">
+        <div class="max-w-7xl mx-auto px-6">
+            <!-- Sort Options -->
+            <div class="flex flex-wrap items-center justify-between mb-8">
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-600">Sort by:</span>
+                    <select id="sort-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500">
+                        <option value="featured">Featured</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="newest">Newest First</option>
+                        <option value="name">Name A-Z</option>
+                    </select>
+                </div>
+                
+                <div class="text-gray-600">
+                    <span id="results-count">15</span> works available
+                </div>
+            </div>
+            
+            <!-- Works Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" id="works-grid">
+                <!-- Books -->
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="books" data-price="45" data-name="Digital Design Principles">
+                    <img src="resources/portfolio-books.png" alt="Digital Design Principles" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">BOOK</span>
+                            <span class="text-xs text-gray-500">150 pages</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Digital Design Principles</h3>
+                        <p class="text-gray-600 text-sm mb-4">A comprehensive guide to modern digital design philosophy and practice. Covers typography, color theory, layout, and user experience.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$45</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="book-1" data-name="Digital Design Principles" data-price="45">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="books" data-price="35" data-name="Creative Process Journal">
+                    <img src="resources/portfolio-books.png" alt="Creative Process Journal" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">BOOK</span>
+                            <span class="text-xs text-gray-500">120 pages</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Creative Process Journal</h3>
+                        <p class="text-gray-600 text-sm mb-4">Documenting the journey from concept to creation. Includes sketches, notes, and insights from various design projects.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$35</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="book-2" data-name="Creative Process Journal" data-price="35">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="books" data-price="55" data-name="Typography in Motion">
+                    <img src="resources/portfolio-books.png" alt="Typography in Motion" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">BOOK</span>
+                            <span class="text-xs text-gray-500">200 pages</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Typography in Motion</h3>
+                        <p class="text-gray-600 text-sm mb-4">Exploring dynamic typography in digital media. From kinetic typography to animated text effects.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$55</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="book-3" data-name="Typography in Motion" data-price="55">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="books" data-price="40" data-name="Color Theory Workbook">
+                    <img src="resources/portfolio-books.png" alt="Color Theory Workbook" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">BOOK</span>
+                            <span class="text-xs text-gray-500">180 pages</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Color Theory Workbook</h3>
+                        <p class="text-gray-600 text-sm mb-4">Practical exercises and theory for understanding color in design. Includes digital color tools and techniques.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$40</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="book-4" data-name="Color Theory Workbook" data-price="40">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="books" data-price="50" data-name="Modern Web Aesthetics">
+                    <img src="resources/portfolio-books.png" alt="Modern Web Aesthetics" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">BOOK</span>
+                            <span class="text-xs text-gray-500">250 pages</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Modern Web Aesthetics</h3>
+                        <p class="text-gray-600 text-sm mb-4">A comprehensive look at contemporary web design trends, techniques, and best practices.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$50</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="book-5" data-name="Modern Web Aesthetics" data-price="50">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Articles -->
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="articles" data-price="15" data-name="The Future of Creative Coding">
+                    <img src="resources/portfolio-articles.png" alt="The Future of Creative Coding" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">ARTICLE</span>
+                            <span class="text-xs text-gray-500">3,500 words</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">The Future of Creative Coding</h3>
+                        <p class="text-gray-600 text-sm mb-4">Exploring the intersection of art, technology, and creative expression through code.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$15</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="article-1" data-name="The Future of Creative Coding" data-price="15">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="articles" data-price="12" data-name="Minimalism in Digital Design">
+                    <img src="resources/portfolio-articles.png" alt="Minimalism in Digital Design" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">ARTICLE</span>
+                            <span class="text-xs text-gray-500">2,800 words</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Minimalism in Digital Design</h3>
+                        <p class="text-gray-600 text-sm mb-4">The art of less in digital interfaces. How to achieve more with fewer design elements.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$12</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="article-2" data-name="Minimalism in Digital Design" data-price="12">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="articles" data-price="18" data-name="Typography Trends 2024">
+                    <img src="resources/portfolio-articles.png" alt="Typography Trends 2024" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">ARTICLE</span>
+                            <span class="text-xs text-gray-500">4,200 words</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Typography Trends 2024</h3>
+                        <p class="text-gray-600 text-sm mb-4">What's next in type design and usage. Emerging trends and timeless principles.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$18</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="article-3" data-name="Typography Trends 2024" data-price="18">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="articles" data-price="20" data-name="Building Better Portfolios">
+                    <img src="resources/portfolio-articles.png" alt="Building Better Portfolios" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">ARTICLE</span>
+                            <span class="text-xs text-gray-500">5,000 words</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Building Better Portfolios</h3>
+                        <p class="text-gray-600 text-sm mb-4">Comprehensive guide to creating portfolios that showcase your work effectively.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$20</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="article-4" data-name="Building Better Portfolios" data-price="20">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="articles" data-price="16" data-name="The Art of White Space">
+                    <img src="resources/portfolio-articles.png" alt="The Art of White Space" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">ARTICLE</span>
+                            <span class="text-xs text-gray-500">3,200 words</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">The Art of White Space</h3>
+                        <p class="text-gray-600 text-sm mb-4">Mastering negative space in design. How emptiness can enhance visual communication.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$16</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="article-5" data-name="The Art of White Space" data-price="16">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Websites -->
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="websites" data-price="299" data-name="E-commerce Platform Design">
+                    <img src="resources/portfolio-websites.png" alt="E-commerce Platform Design" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-purple-600 bg-purple-100 px-2 py-1 rounded-full">WEBSITE</span>
+                            <span class="text-xs text-gray-500">Full Package</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">E-commerce Platform Design</h3>
+                        <p class="text-gray-600 text-sm mb-4">Complete design system for modern e-commerce experiences. Includes UI kit and components.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$299</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="web-1" data-name="E-commerce Platform Design" data-price="299">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="websites" data-price="199" data-name="Creative Agency Website">
+                    <img src="resources/portfolio-websites.png" alt="Creative Agency Website" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-purple-600 bg-purple-100 px-2 py-1 rounded-full">WEBSITE</span>
+                            <span class="text-xs text-gray-500">Template</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Creative Agency Website</h3>
+                        <p class="text-gray-600 text-sm mb-4">Full design and development package for creative agencies. Modern, responsive design.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$199</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="web-2" data-name="Creative Agency Website" data-price="199">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="websites" data-price="149" data-name="Artist Portfolio Site">
+                    <img src="resources/portfolio-websites.png" alt="Artist Portfolio Site" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-purple-600 bg-purple-100 px-2 py-1 rounded-full">WEBSITE</span>
+                            <span class="text-xs text-gray-500">Template</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Artist Portfolio Site</h3>
+                        <p class="text-gray-600 text-sm mb-4">Showcase your creative work beautifully. Perfect for artists, designers, and photographers.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$149</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="web-3" data-name="Artist Portfolio Site" data-price="149">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Digital Art -->
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="art" data-price="89" data-name="Abstract Composition Series">
+                    <img src="resources/hero-abstract.png" alt="Abstract Composition Series" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-orange-600 bg-orange-100 px-2 py-1 rounded-full">DIGITAL ART</span>
+                            <span class="text-xs text-gray-500">High Res</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Abstract Composition Series</h3>
+                        <p class="text-gray-600 text-sm mb-4">Collection of 10 high-resolution abstract compositions. Perfect for prints, backgrounds, or digital displays.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$89</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="art-1" data-name="Abstract Composition Series" data-price="89">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="art" data-price="75" data-name="Geometric Pattern Collection">
+                    <img src="resources/hero-abstract.png" alt="Geometric Pattern Collection" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-orange-600 bg-orange-100 px-2 py-1 rounded-full">DIGITAL ART</span>
+                            <span class="text-xs text-gray-500">Pattern Set</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Geometric Pattern Collection</h3>
+                        <p class="text-gray-600 text-sm mb-4">15 seamless geometric patterns in vector format. Ideal for textiles, packaging, or web backgrounds.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-green-600">$75</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors text-sm" data-id="art-2" data-name="Geometric Pattern Collection" data-price="75">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Load More Button -->
+            <div class="text-center mt-12">
+                <button id="load-more" class="bg-gray-900 text-white px-8 py-4 rounded-full hover:bg-gray-800 transition-all hover-lift font-medium">
+                    Load More Works
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold">Shopping Cart</h3>
+                <button id="close-cart" class="p-2 hover:bg-gray-100 rounded-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+            <div class="text-center text-gray-500 py-12">
+                <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9"></path>
+                </svg>
+                <p>Your cart is empty</p>
+            </div>
+        </div>
+        
+        <div id="cart-footer" class="p-6 border-t border-gray-200 hidden">
+            <div class="flex items-center justify-between mb-4">
+                <span class="font-bold">Total:</span>
+                <span id="cart-total" class="text-xl font-bold text-green-600">$0</span>
+            </div>
+            <button id="checkout-btn" class="w-full bg-gray-900 text-white py-3 rounded-lg hover:bg-gray-800 transition-colors font-medium">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40"></div>
+
+    <!-- Include main.js for cart functionality -->
+    <script src="main.js"></script>
+    
+    <script>
+        // Works page specific functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeWorksPage();
+        });
+        
+        function initializeWorksPage() {
+            const searchInput = document.getElementById('search-input');
+            const categoryFilter = document.getElementById('category-filter');
+            const priceRange = document.getElementById('price-range');
+            const priceDisplay = document.getElementById('price-display');
+            const sortFilter = document.getElementById('sort-filter');
+            const worksGrid = document.getElementById('works-grid');
+            const workItems = document.querySelectorAll('.work-item');
+            const resultsCount = document.getElementById('results-count');
+            
+            // Initialize animations
+            workItems.forEach((item, index) => {
+                anime({
+                    targets: item,
+                    opacity: [0, 1],
+                    translateY: [30, 0],
+                    delay: index * 50,
+                    duration: 600,
+                    easing: 'easeOutCubic'
+                });
+            });
+            
+            // Price range display
+            priceRange.addEventListener('input', function() {
+                priceDisplay.textContent = '$' + this.value;
+                filterWorks();
+            });
+            
+            // Search and filter event listeners
+            searchInput.addEventListener('input', debounce(filterWorks, 300));
+            categoryFilter.addEventListener('change', filterWorks);
+            sortFilter.addEventListener('change', filterWorks);
+            
+            function filterWorks() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const selectedCategory = categoryFilter.value;
+                const maxPrice = parseInt(priceRange.value);
+                const sortBy = sortFilter.value;
+                
+                let visibleItems = [];
+                let hiddenItems = [];
+                
+                workItems.forEach(item => {
+                    const category = item.getAttribute('data-category');
+                    const price = parseInt(item.getAttribute('data-price'));
+                    const name = item.getAttribute('data-name').toLowerCase();
+                    const description = item.querySelector('p').textContent.toLowerCase();
+                    
+                    const matchesSearch = searchTerm === '' || 
+                                        name.includes(searchTerm) || 
+                                        description.includes(searchTerm);
+                    const matchesCategory = selectedCategory === 'all' || category === selectedCategory;
+                    const matchesPrice = price <= maxPrice;
+                    
+                    if (matchesSearch && matchesCategory && matchesPrice) {
+                        visibleItems.push(item);
+                    } else {
+                        hiddenItems.push(item);
+                    }
+                });
+                
+                // Sort visible items
+                visibleItems.sort((a, b) => {
+                    const priceA = parseInt(a.getAttribute('data-price'));
+                    const priceB = parseInt(b.getAttribute('data-price'));
+                    const nameA = a.getAttribute('data-name');
+                    const nameB = b.getAttribute('data-name');
+                    
+                    switch (sortBy) {
+                        case 'price-low':
+                            return priceA - priceB;
+                        case 'price-high':
+                            return priceB - priceA;
+                        case 'name':
+                            return nameA.localeCompare(nameB);
+                        default:
+                            return 0; // Keep original order for featured
+                    }
+                });
+                
+                // Animate items
+                hiddenItems.forEach(item => {
+                    anime({
+                        targets: item,
+                        opacity: 0,
+                        scale: 0.8,
+                        duration: 300,
+                        easing: 'easeInCubic',
+                        complete: function() {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+                
+                visibleItems.forEach((item, index) => {
+                    item.style.display = 'block';
+                    anime({
+                        targets: item,
+                        opacity: [0, 1],
+                        scale: [0.8, 1],
+                        delay: index * 50,
+                        duration: 500,
+                        easing: 'easeOutCubic'
+                    });
+                });
+                
+                // Update results count
+                resultsCount.textContent = visibleItems.length;
+            }
+            
+            // Load more functionality (placeholder)
+            document.getElementById('load-more').addEventListener('click', function() {
+                this.textContent = 'Loading...';
+                setTimeout(() => {
+                    this.textContent = 'Load More Works';
+                    alert('In a real implementation, this would load more works from the server.');
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>

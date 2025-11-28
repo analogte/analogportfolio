@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Portfolio - Showcasing Digital Works & Design</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    
+    <!-- Custom Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --charcoal: #1a1a1a;
+            --warm-white: #fafafa;
+            --sage: #8b9a7a;
+            --soft-gray: #e8e8e8;
+            --deep-forest: #2d3e2b;
+            --warm-beige: #f5f2ed;
+            --muted-gold: #c4a676;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--warm-white);
+            color: var(--charcoal);
+            overflow-x: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .content-overlay {
+            position: relative;
+            z-index: 10;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--sage), var(--muted-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .portfolio-item {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .portfolio-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background-color: var(--sage);
+            color: white;
+        }
+        
+        .cart-badge {
+            background-color: var(--muted-gold);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--sage);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .section-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .section-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="text-2xl font-bold gradient-text">
+                    Portfolio
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-gray-700 hover:text-gray-900">Home</a>
+                    <a href="#portfolio" class="nav-link text-gray-700 hover:text-gray-900">Portfolio</a>
+                    <a href="works.html" class="nav-link text-gray-700 hover:text-gray-900">Shop Works</a>
+                    <a href="about.html" class="nav-link text-gray-700 hover:text-gray-900">About</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button id="cart-btn" class="relative p-2 text-gray-700 hover:text-gray-900 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9"></path>
+                        </svg>
+                        <span id="cart-count" class="cart-badge hidden">0</span>
+                    </button>
+                    
+                    <button id="mobile-menu" class="md:hidden p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div id="hero-canvas" class="hero-bg"></div>
+        
+        <div class="content-overlay text-center px-6 max-w-4xl mx-auto">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                <span class="gradient-text" id="typed-text"></span>
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-gray-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+                Crafting digital experiences through thoughtful design, creative coding, and artistic expression. 
+                Explore my portfolio of books, articles, websites, and digital creations.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="#portfolio" class="bg-gray-900 text-white px-8 py-4 rounded-full hover:bg-gray-800 transition-all hover-lift font-medium">
+                    View Portfolio
+                </a>
+                <a href="works.html" class="border-2 border-gray-900 text-gray-900 px-8 py-4 rounded-full hover:bg-gray-900 hover:text-white transition-all hover-lift font-medium">
+                    Shop Works
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Work Carousel -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 section-reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">Featured Works</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    A curated selection of my most impactful creative projects, 
+                    spanning digital design, written works, and artistic explorations.
+                </p>
+            </div>
+            
+            <div class="splide section-reveal" id="featured-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover-lift">
+                                <img src="resources/portfolio-books.png" alt="Digital Design Principles Book" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="text-2xl font-bold mb-2">Digital Design Principles</h3>
+                                    <p class="text-gray-600 mb-4">A comprehensive guide to modern digital design philosophy and practice.</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl font-bold text-green-600">$45</span>
+                                        <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors" data-id="book-1" data-name="Digital Design Principles" data-price="45">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover-lift">
+                                <img src="resources/portfolio-websites.png" alt="E-commerce Platform Design" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="text-2xl font-bold mb-2">E-commerce Platform Design</h3>
+                                    <p class="text-gray-600 mb-4">Complete design system for modern e-commerce experiences.</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl font-bold text-green-600">$299</span>
+                                        <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors" data-id="web-1" data-name="E-commerce Platform Design" data-price="299">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover-lift">
+                                <img src="resources/portfolio-articles.png" alt="Future of Creative Coding" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="text-2xl font-bold mb-2">The Future of Creative Coding</h3>
+                                    <p class="text-gray-600 mb-4">Exploring the intersection of art, technology, and creative expression.</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl font-bold text-green-600">$15</span>
+                                        <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors" data-id="article-1" data-name="Future of Creative Coding" data-price="15">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Grid -->
+    <section id="portfolio" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 section-reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">Complete Portfolio</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Explore my full collection of creative works, from published books to digital designs and written articles.
+                </p>
+            </div>
+            
+            <!-- Filter Buttons -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12 section-reveal">
+                <button class="filter-btn active px-6 py-3 rounded-full border-2 border-gray-300 font-medium" data-filter="all">
+                    All Works
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full border-2 border-gray-300 font-medium" data-filter="books">
+                    Books
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full border-2 border-gray-300 font-medium" data-filter="articles">
+                    Articles
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full border-2 border-gray-300 font-medium" data-filter="websites">
+                    Websites
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full border-2 border-gray-300 font-medium" data-filter="art">
+                    Digital Art
+                </button>
+            </div>
+            
+            <!-- Portfolio Items Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="portfolio-grid">
+                <!-- Books -->
+                <div class="portfolio-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="books">
+                    <img src="resources/portfolio-books.png" alt="Creative Process Journal" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Creative Process Journal</h3>
+                        <p class="text-gray-600 mb-4">Documenting the journey from concept to creation.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold text-green-600">$35</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors" data-id="book-2" data-name="Creative Process Journal" data-price="35">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="books">
+                    <img src="resources/portfolio-books.png" alt="Typography in Motion" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Typography in Motion</h3>
+                        <p class="text-gray-600 mb-4">Exploring dynamic typography in digital media.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold text-green-600">$55</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors" data-id="book-3" data-name="Typography in Motion" data-price="55">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Articles -->
+                <div class="portfolio-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="articles">
+                    <img src="resources/portfolio-articles.png" alt="Minimalism in Digital Design" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Minimalism in Digital Design</h3>
+                        <p class="text-gray-600 mb-4">The art of less in digital interfaces.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold text-green-600">$12</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors" data-id="article-2" data-name="Minimalism in Digital Design" data-price="12">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="articles">
+                    <img src="resources/portfolio-articles.png" alt="Typography Trends 2024" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Typography Trends 2024</h3>
+                        <p class="text-gray-600 mb-4">What's next in type design and usage.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold text-green-600">$18</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors" data-id="article-3" data-name="Typography Trends 2024" data-price="18">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Websites -->
+                <div class="portfolio-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="websites">
+                    <img src="resources/portfolio-websites.png" alt="Creative Agency Website" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Creative Agency Website</h3>
+                        <p class="text-gray-600 mb-4">Full design and development package.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold text-green-600">$199</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors" data-id="web-2" data-name="Creative Agency Website" data-price="199">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item bg-white rounded-2xl shadow-lg overflow-hidden hover-lift" data-category="websites">
+                    <img src="resources/portfolio-websites.png" alt="Artist Portfolio Site" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Artist Portfolio Site</h3>
+                        <p class="text-gray-600 mb-4">Showcase your creative work beautifully.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold text-green-600">$149</span>
+                            <button class="add-to-cart bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors" data-id="web-3" data-name="Artist Portfolio Site" data-price="149">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12 section-reveal">
+                <a href="works.html" class="bg-gray-900 text-white px-8 py-4 rounded-full hover:bg-gray-800 transition-all hover-lift font-medium inline-block">
+                    View All Works & Shop
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Preview -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="section-reveal">
+                    <img src="resources/about-portrait.png" alt="Creative Professional" class="w-full rounded-2xl shadow-lg">
+                </div>
+                
+                <div class="section-reveal">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6">About the Creator</h2>
+                    <p class="text-xl text-gray-600 mb-6 leading-relaxed">
+                        A passionate creative professional with over 8 years of experience in digital design, 
+                        creative coding, and artistic expression. My work spans from published books to 
+                        award-winning websites, always focusing on the intersection of aesthetics and functionality.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-6 mb-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600 mb-2">50+</div>
+                            <div class="text-gray-600">Projects Completed</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600 mb-2">5</div>
+                            <div class="text-gray-600">Books Published</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600 mb-2">25+</div>
+                            <div class="text-gray-600">Articles Written</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600 mb-2">100%</div>
+                            <div class="text-gray-600">Client Satisfaction</div>
+                        </div>
+                    </div>
+                    
+                    <a href="about.html" class="bg-gray-900 text-white px-8 py-4 rounded-full hover:bg-gray-800 transition-all hover-lift font-medium inline-block">
+                        Learn More About Me
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold mb-4 gradient-text">Let's Create Together</h3>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Interested in collaborating or purchasing my works? 
+                    I'd love to hear from you and discuss your creative needs.
+                </p>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+                <a href="about.html" class="bg-white text-gray-900 px-6 py-3 rounded-full hover:bg-gray-100 transition-colors font-medium">
+                    Get in Touch
+                </a>
+                <a href="works.html" class="border-2 border-white text-white px-6 py-3 rounded-full hover:bg-white hover:text-gray-900 transition-colors font-medium">
+                    Browse Shop
+                </a>
+            </div>
+            
+            <div class="text-gray-400 text-sm">
+                © 2024 Creative Portfolio. All rights reserved. | Crafted with passion and precision.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold">Shopping Cart</h3>
+                <button id="close-cart" class="p-2 hover:bg-gray-100 rounded-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+            <div class="text-center text-gray-500 py-12">
+                <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9"></path>
+                </svg>
+                <p>Your cart is empty</p>
+            </div>
+        </div>
+        
+        <div id="cart-footer" class="p-6 border-t border-gray-200 hidden">
+            <div class="flex items-center justify-between mb-4">
+                <span class="font-bold">Total:</span>
+                <span id="cart-total" class="text-xl font-bold text-green-600">$0</span>
+            </div>
+            <button id="checkout-btn" class="w-full bg-gray-900 text-white py-3 rounded-lg hover:bg-gray-800 transition-colors font-medium">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40"></div>
+
+    <script src="main.js"></script>
+</body>
+</html>
