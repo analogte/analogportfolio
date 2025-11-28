@@ -1,0 +1,30 @@
+{
+  "name": "Analog Portfolio - Creative Works Showcase",
+  "short_name": "Analog Portfolio",
+  "description": "Creative portfolio showcasing digital works, books, articles, and designs",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#8b9a7a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "favicon-16x16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon-180x180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["portfolio", "design", "creative"],
+  "lang": "en-US",
+  "dir": "ltr"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "analogportfolio",
+  "version": "2.0.0",
+  "description": "A creative portfolio website showcasing digital works, books, articles, and designs with bilingual support (EN/TH)",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "preview": "python3 -m http.server 8080"
+  },
+  "keywords": [
+    "portfolio",
+    "creative",
+    "design",
+    "bilingual",
+    "responsive"
+  ],
+  "author": "Analog Portfolio",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/analogte/analogportfolio.git"
+  },
+  "devDependencies": {},
+  "dependencies": {}
+}

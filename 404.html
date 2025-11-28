@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Page Not Found | Creative Portfolio</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles/main.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center bg-warm-white px-6">
+        <div class="text-center max-w-2xl">
+            <h1 class="text-9xl font-bold gradient-text mb-4">404</h1>
+            <h2 class="text-4xl md:text-5xl font-bold mb-6 text-gray-900">Page Not Found</h2>
+            <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                Oops! The page you're looking for doesn't exist.
+                It might have been moved or deleted.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="index.html" class="bg-gray-900 text-white px-8 py-4 rounded-full hover:bg-gray-800 transition-all hover-lift font-medium">
+                    Back to Home
+                </a>
+                <a href="works.html" class="border-2 border-gray-900 text-gray-900 px-8 py-4 rounded-full hover:bg-gray-900 hover:text-white transition-all hover-lift font-medium">
+                    Browse Works
+                </a>
+            </div>
+
+            <div class="mt-12 text-gray-500">
+                <p>Lost? Here are some helpful links:</p>
+                <div class="flex gap-6 justify-center mt-4">
+                    <a href="index.html" class="hover:text-gray-900 transition-colors">Home</a>
+                    <a href="about.html" class="hover:text-gray-900 transition-colors">About</a>
+                    <a href="works.html" class="hover:text-gray-900 transition-colors">Shop</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- i18n Support -->
+    <script src="scripts/i18n.js"></script>
+    <script>
+        if (window.i18n) window.i18n.init();
+    </script>
+</body>
+</html>
