@@ -1,5 +1,23 @@
 # Analog Portfolio
 
+## สรุปภาษาไทย (อัปเดต 4 ธ.ค. 2026)
+
+- **คืออะไร:** เว็บพอร์ตโฟลิโอส่วนตัวแบบสองภาษา (อังกฤษ/ไทย) โชว์งานเขียน หนังสือ บทความ และงานออกแบบ
+- **สถานะ:** **ยังไม่ยืนยันว่า deploy อยู่ที่ URL ใด** · โค้ดหยุดที่ พ.ย. 2025 · repo public
+- **เทคโนโลยี:** HTML/CSS/JavaScript ล้วน (ไม่มี build step) · Tailwind CSS (ผ่าน CDN/ไฟล์) · ไลบรารีแอนิเมชัน · ระบบ i18n เก็บภาษาที่เลือกใน localStorage
+- **รันในเครื่อง (ลองจริงแล้ว ผ่าน):**
+  ```bash
+  npm run dev      # = python3 -m http.server 8000  → http://localhost:8000
+  npm run preview  # = python3 -m http.server 8080
+  ```
+  ไม่ต้องติดตั้ง dependency (ไม่มี `package-lock.json`, ไม่มี dependency จริง)
+- **ไฟล์ลับที่ต้องมีแต่ไม่อยู่ใน git:** ไม่พบ
+- **โครงสร้างหลัก:** `index.html`, `about.html`, `404.html`, `main.js` · `resources/` (รูป/ฟอนต์) · ไฟล์ออกแบบ `design.md`, `interaction.md`, `outline.md`
+
+---
+
+## เอกสารเดิม (ต้นฉบับ)
+
 A modern, bilingual (EN/TH) creative portfolio website showcasing digital works, books, articles, and designs. Built with vanilla JavaScript, Tailwind CSS, and various animation libraries.
 
 ## ✨ Features
